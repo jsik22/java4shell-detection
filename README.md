@@ -12,7 +12,7 @@ Snort 3 and Suricata network detection rules for Java4Shell (CVE-2026-114938), w
 - OpenJDK HotSpot의 x86-64 Base64 디코딩 최적화 코드(AVX-512 VBMI)가 입력 끝의 '=' 패딩을 처리하다 출력 길이를 잘못 계산해, 디코딩 결과 배열 끝 너머로 62바이트를 덮어쓴다. 발견·명명: [Calif](https://calif.io/java4shell/).
 - 영향: Java 17(17.0.6 이상)·21·25·27 계열, AVX-512 VBMI를 지원하는 x86-64 CPU(인텔 Xeon Ice Lake 이후, AMD Zen 4 이후). ARM은 해당 없음.
 - 수정: 2026-11-17 오라클·OpenJDK 보안 릴리스(17.0.21, 21.0.13, 25.0.5, 27.0.1 뒤에 ".1"이 붙은 빌드)와 각 배포판의 해당 빌드. [Oracle CSPU Nov 2026](https://www.oracle.com/security-alerts/cspunov2026.html) · [OpenJDK advisory](https://openjdk.org/groups/vulnerability/advisories/2026-11-17)
-- 해설: [CyberTissue 노트](https://jsik22.github.io/cybertissue-notes/2026/11/17/java-cve-2026-114938/)
+- 해설: [CyberTissue 노트](https://cybertissue.ai/2026/11/17/java-cve-2026-114938/)
 
 ## 룰
 
