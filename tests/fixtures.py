@@ -298,6 +298,37 @@ CASES += [
      es("/_scripts/painless/_execute", {"script": {"source": "return Base64.getDecoder().decode('" + base64.b64encode(bytes(range(50))).decode() + "').length;"}})),
 ]
 
+# al4n4n/achilles-heel CVE-2026-114938/poc.py(2026-11-18 공개, 2026-12-03 검색에 처음 보임): 수정 없는 Jenkins 2.580.2 인증 전 JVM 크래시 재현.
+# 트리거는 GET / 의 Basic 값 A*8064+'='(8065자, 64자 블록 126개+'='), 128개를 동시에 풀어 보낸다. 워밍업은 HEAD / 정상 값 수만 건과 9자 비정상 값.
+# 요청 모양만 옮긴다(PoC는 실행하지 않음). 헤더 하나가 8KB를 넘어 여러 세그먼트로 나뉘는 경우다.
+SRC_AH = "al4n4n/achilles-heel poc.py"
+CASES += [
+    ("AH-basic-8065", "poc-shape", True, f"{SRC_AH} Jenkins 트리거 GET / Basic A*8064+'=' (8065자)",
+     req("GET", "/", [("Authorization", "Basic " + A * 8064 + "=")])),
+    ("AH-warmup-valid", "poc-shape", False, f"{SRC_AH} 워밍업 HEAD / Basic 정상 값(8자)",
+     req("HEAD", "/", [("Authorization", "Basic QUFBQUFB")])),
+    ("AH-warmup-short", "poc-shape", None, f"{SRC_AH} 예외 경로 워밍업 HEAD / Basic 9자 비정상 값(스텁 스칼라 경로, 트리거 아님)",
+     req("HEAD", "/", [("Authorization", "Basic QUFBQUFB=")])),
+]
+
+# 긴 값(2026-12-04): Jenkins 크래시 PoC의 8KB Basic 값을 Snort 3가 PCRE 매치 한도(기본 1500)에 걸려 놓쳤다.
+# 값 길이와 상관없이 잡는지 8KB·16KB·64KB로, 정상 긴 Base64(+·/ 포함, 퍼센트 인코딩 포함)는 조용한지 같이 본다.
+LONG_OK = base64.b64encode(bytes(random.getrandbits(8) for _ in range(6144))).decode()   # 8192자 정상 Base64
+FORM = [("Content-Type", "application/x-www-form-urlencoded")]
+CASES += [
+    ("L-basic-16k", "synthetic", True, "Basic A*16384+'='", auth("Basic " + A * 16384 + "=")),
+    ("L-basic-64k", "synthetic", None, "Basic A*65536+'=' (채점 안 함: Tomcat·Jetty·nginx 기본 머리글 한도 8KB 안팎을 넘어 실제 요청으로 성립하기 어렵고, 엔진도 머리글을 자른다)", auth("Basic " + A * 65536 + "=")),
+    ("L-bearer-8k", "synthetic", True, "Bearer 무작위 Base64 8192자+'='", auth("Bearer " + rnd(8192) + "=")),
+    ("L-cookie-8k", "real-headers", True, "Cookie 값 A*8192+'='", req("GET", "/", [("Cookie", "lang=ko; session=" + A * 8192 + "=")])),
+    ("L-apikey-8k", "real-headers", True, "X-Api-Key A*8192+'='", req("GET", "/", [("X-Api-Key", A * 8192 + "=")])),
+    ("L-query-8k", "synthetic", True, "쿼리 무작위 Base64 8192자+'='(+·/ 퍼센트 인코딩)", req("GET", "/d?b=" + quote(rnd(8192) + "=", safe=""), [])),
+    ("L-body-8k", "synthetic", True, "폼 본문 무작위 Base64 8192자+'='(+·/ 퍼센트 인코딩)", req("POST", "/d", FORM, "b=" + quote(rnd(8192) + "=", safe=""))),
+    ("L-N-basic-8k", "synthetic", False, "Basic 정상 Base64 8192자", auth("Basic " + LONG_OK)),
+    ("L-N-bearer-8k", "synthetic", False, "Bearer 정상 Base64 8192자", auth("Bearer " + LONG_OK)),
+    ("L-N-query-8k", "synthetic", False, "쿼리 정상 Base64 8192자(퍼센트 인코딩)", req("GET", "/d?b=" + quote(LONG_OK, safe=""), [])),
+    ("L-N-body-8k", "synthetic", False, "폼 본문 정상 Base64 8192자(퍼센트 인코딩)", req("POST", "/d", FORM, "b=" + quote(LONG_OK, safe=""))),
+]
+
 
 def main(out_pcap, out_index):
     cli, srv = "192.0.2.10", "198.51.100.20"

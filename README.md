@@ -16,12 +16,12 @@ Snort 3 and Suricata network detection rules for Java4Shell (CVE-2026-114938), w
 
 ## 룰
 
-> **최근 업데이트(2026-11-24, v0.10.0)**: Elasticsearch 공개 익스플로잇처럼 서버 안 스크립트(Painless)에서 트리거를 만드는 요청을 잡는 룰을 더했다. 지난 변경은 [CHANGELOG](CHANGELOG.md).
+> **최근 업데이트(2026-12-04, v0.11.0)**: Jenkins를 크래시시키는 공개 PoC의 8KB Basic 값을 Snort 3가 놓치던 문제를 고쳤다. 긴 값에서 엔진의 정규식 매치 한도에 걸리지 않게 룰 23개를 다시 짰다. 지난 변경은 [CHANGELOG](CHANGELOG.md).
 
 <table>
 <tr><th nowrap>파일</th><th nowrap>엔진</th><th>최근 업데이트&#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; &#12288; </th></tr>
-<tr><td nowrap><a href="rules/snort3/java4shell.rules">rules/snort3/java4shell.rules</a></td><td nowrap>Snort 3</td><td>2026-11-24, <a href="https://github.com/jsik22/java4shell-detection/releases/tag/v0.10.0">v0.10.0</a></td></tr>
-<tr><td nowrap><a href="rules/suricata/java4shell.rules">rules/suricata/java4shell.rules</a></td><td nowrap>Suricata 7</td><td>2026-11-24, <a href="https://github.com/jsik22/java4shell-detection/releases/tag/v0.10.0">v0.10.0</a></td></tr>
+<tr><td nowrap><a href="rules/snort3/java4shell.rules">rules/snort3/java4shell.rules</a></td><td nowrap>Snort 3</td><td>2026-12-04, <a href="https://github.com/jsik22/java4shell-detection/releases/tag/v0.11.0">v0.11.0</a></td></tr>
+<tr><td nowrap><a href="rules/suricata/java4shell.rules">rules/suricata/java4shell.rules</a></td><td nowrap>Suricata 7</td><td>2026-12-04, <a href="https://github.com/jsik22/java4shell-detection/releases/tag/v0.11.0">v0.11.0</a></td></tr>
 </table>
 
 탐지 대상: 32자 이상의 Base64 값이 정상 패딩이 아닌 '='로 끝나는 요청(`=`, `==`, `===`, `X=`, `X==`, `XY=` 꼬리). URL-safe 문자(`-`, `_`)와 URL 인코딩(`%2B`, `%2F`, `%3D`)도 본다.
@@ -53,6 +53,7 @@ Snort 3 and Suricata network detection rules for Java4Shell (CVE-2026-114938), w
 - 32자 미만 값. 표준 헤더로 분류해 뺀 헤더(Referer, Origin 등) 안의 값.
 - multipart 업로드 안의 파일 내용, 압축(gzip 등)된 요청 본문, 엔진의 본문 검사 한도를 넘는 큰 본문.
 - 암호화된 HTTPS: TLS를 복호화하는 프록시·WAF·IDS 뒤에 둬야 보인다.
+- 8KB를 크게 넘는 머리글(서버 기본 한도 밖)은 채점하지 않는다. 퍼센트 인코딩 글자가 아주 많은 수십 KB 값은 엔진의 정규식 매치 한도에 걸릴 수 있다. 그런 값을 받는 서비스라면 Snort `detection.pcre_match_limit`·Suricata `pcre.match-limit`을 올린다.
 - 서버 안 스크립트에서 '='를 계산식(예: `60 + 1`)이나 JSON 유니코드 이스케이프(`\u003d`)로 숨기면 9114949를 피한다. 9114950(HUNT)이 체인의 Java 이름으로 일부 메운다.
 - 네트워크 룰로 못 보는 경로는 JVM 쪽에서 메운다: `java.util.Base64$Decoder`의 IllegalArgumentException 폭증, `hs_err_pid*.log` 크래시 파일, 원인 모를 재시작.
 

@@ -1,9 +1,9 @@
 # 회귀 시험 결과
 
-- 실행: 2026-11-24T11:55Z
+- 실행: 2026-12-04T00:07Z
 - 엔진: Suricata version 7.0.17, Snort++ 3.10.0.0
 
-**suricata**: 공격형 61/61 탐지(알려진 공백 0) · 정상 365/365 조용(오탐 0)
+**suricata**: 공격형 68/68 탐지(알려진 공백 0) · 정상 370/370 조용(오탐 0)
 
 | 케이스 | 묶음 | 기대 | 결과 | 설명 |
 |---|---|---|---|---|
@@ -140,8 +140,22 @@
 | EN-ingest | es-benign | False | - | 정상 ingest 파이프라인 script 프로세서 |
 | EN-search | es-benign | False | - | 정상 _search 정렬 스크립트 |
 | EN-decode-padded | es-benign | False | - | 정상 Base64 디코딩(정상 패딩 문자열 리터럴) |
+| AH-basic-8065 | poc-shape | True | 탐지 9114938 | al4n4n/achilles-heel poc.py Jenkins 트리거 GET / Basic A*8064+'=' (8065자) |
+| AH-warmup-valid | poc-shape | False | - | al4n4n/achilles-heel poc.py 워밍업 HEAD / Basic 정상 값(8자) |
+| AH-warmup-short | poc-shape | None | - | al4n4n/achilles-heel poc.py 예외 경로 워밍업 HEAD / Basic 9자 비정상 값(스텁 스칼라 경로, 트리거 아님) |
+| L-basic-16k | synthetic | True | 탐지 9114938 | Basic A*16384+'=' |
+| L-basic-64k | synthetic | None | - | Basic A*65536+'=' (채점 안 함: Tomcat·Jetty·nginx 기본 머리글 한도 8KB 안팎을 넘어 실제 요청으로 성립하기 어렵고, 엔진도 머리글을 자른다) |
+| L-bearer-8k | synthetic | True | 탐지 9114938 | Bearer 무작위 Base64 8192자+'=' |
+| L-cookie-8k | real-headers | True | 탐지 9114943 | Cookie 값 A*8192+'=' |
+| L-apikey-8k | real-headers | True | 탐지 9114942 | X-Api-Key A*8192+'=' |
+| L-query-8k | synthetic | True | 탐지 9114940 | 쿼리 무작위 Base64 8192자+'='(+·/ 퍼센트 인코딩) |
+| L-body-8k | synthetic | True | 탐지 9114941 | 폼 본문 무작위 Base64 8192자+'='(+·/ 퍼센트 인코딩) |
+| L-N-basic-8k | synthetic | False | - | Basic 정상 Base64 8192자 |
+| L-N-bearer-8k | synthetic | False | - | Bearer 정상 Base64 8192자 |
+| L-N-query-8k | synthetic | False | - | 쿼리 정상 Base64 8192자(퍼센트 인코딩) |
+| L-N-body-8k | synthetic | False | - | 폼 본문 정상 Base64 8192자(퍼센트 인코딩) |
 
-**snort**: 공격형 61/61 탐지(알려진 공백 0) · 정상 365/365 조용(오탐 0)
+**snort**: 공격형 68/68 탐지(알려진 공백 0) · 정상 370/370 조용(오탐 0)
 
 | 케이스 | 묶음 | 기대 | 결과 | 설명 |
 |---|---|---|---|---|
@@ -278,4 +292,18 @@
 | EN-ingest | es-benign | False | - | 정상 ingest 파이프라인 script 프로세서 |
 | EN-search | es-benign | False | - | 정상 _search 정렬 스크립트 |
 | EN-decode-padded | es-benign | False | - | 정상 Base64 디코딩(정상 패딩 문자열 리터럴) |
+| AH-basic-8065 | poc-shape | True | 탐지 9114938 | al4n4n/achilles-heel poc.py Jenkins 트리거 GET / Basic A*8064+'=' (8065자) |
+| AH-warmup-valid | poc-shape | False | - | al4n4n/achilles-heel poc.py 워밍업 HEAD / Basic 정상 값(8자) |
+| AH-warmup-short | poc-shape | None | - | al4n4n/achilles-heel poc.py 예외 경로 워밍업 HEAD / Basic 9자 비정상 값(스텁 스칼라 경로, 트리거 아님) |
+| L-basic-16k | synthetic | True | 탐지 9114938 | Basic A*16384+'=' |
+| L-basic-64k | synthetic | None | - | Basic A*65536+'=' (채점 안 함: Tomcat·Jetty·nginx 기본 머리글 한도 8KB 안팎을 넘어 실제 요청으로 성립하기 어렵고, 엔진도 머리글을 자른다) |
+| L-bearer-8k | synthetic | True | 탐지 9114939 | Bearer 무작위 Base64 8192자+'=' |
+| L-cookie-8k | real-headers | True | 탐지 9114943 | Cookie 값 A*8192+'=' |
+| L-apikey-8k | real-headers | True | 탐지 9114942 | X-Api-Key A*8192+'=' |
+| L-query-8k | synthetic | True | 탐지 9114940 | 쿼리 무작위 Base64 8192자+'='(+·/ 퍼센트 인코딩) |
+| L-body-8k | synthetic | True | 탐지 9114941 | 폼 본문 무작위 Base64 8192자+'='(+·/ 퍼센트 인코딩) |
+| L-N-basic-8k | synthetic | False | - | Basic 정상 Base64 8192자 |
+| L-N-bearer-8k | synthetic | False | - | Bearer 정상 Base64 8192자 |
+| L-N-query-8k | synthetic | False | - | 쿼리 정상 Base64 8192자(퍼센트 인코딩) |
+| L-N-body-8k | synthetic | False | - | 폼 본문 정상 Base64 8192자(퍼센트 인코딩) |
 
